@@ -75,9 +75,40 @@ Persistent public recap
 
 See [Architecture](docs/architecture.md) for the detailed design.
 
+## Local development
+
+Requirements: Node.js 22 or newer and npm.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The readiness endpoint is available at
+[http://localhost:3000/api/health](http://localhost:3000/api/health) when running through Netlify Dev.
+
+## Quality checks
+
+```bash
+npm run check
+npm run build
+```
+
+`npm run check` runs ESLint, the Prettier formatting check, TypeScript type checking, and the Vitest
+test suite. Individual commands are also available as `npm run lint`, `npm run format:check`,
+`npm run typecheck`, and `npm run test`.
+
+## Netlify configuration
+
+`netlify.toml` configures the Next.js adapter, the build and local-development commands, and the
+Netlify Functions directory. Runtime configuration is documented in `.env.example`; no credentials
+are stored in the repository.
+
 ## Project status
 
-This repository is in active development for Netlify Unwrapped 2026. The current implementation roadmap and acceptance criteria are maintained privately during the competition. Public setup instructions will be added as the application scaffold lands.
+This repository is in active development for Netlify Unwrapped 2026. The current implementation
+roadmap and acceptance criteria are maintained privately during the competition.
 
 ## Privacy
 
