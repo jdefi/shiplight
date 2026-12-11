@@ -1,0 +1,108 @@
+# Shiplight
+
+> **The light you left behind.**
+
+Shiplight turns a builder's year of shipping into a cinematic, personalized story—and an optional digital keepsake.
+
+Shiplight is a 2026 Netlify Unwrapped Week 2 entry. It uses **Netlify AI Gateway** to interpret real GitHub activity and **Netlify Database** to persist the activity, semantic themes, and shareable recap.
+
+[Competition details](https://www.netlify.com/unwrapped/) · [Architecture](docs/architecture.md) · [Privacy](docs/privacy.md) · [Netlify primitives](docs/netlify-primitives.md)
+
+## What it does
+
+Enter a public GitHub username to create a personalized **Shiplight 2026** recap:
+
+- Discover the first spark of your year of building
+- See your shipping rhythm, streaks, and most active periods
+- Explore the projects and ideas that received sustained attention
+- Understand your creative range and collaboration patterns
+- Read a grounded, personalized story generated from your real activity
+- Share a persistent recap URL
+- Optionally create a downloadable **Ship Card**
+
+Every displayed statistic is calculated from normalized activity. AI adds interpretation and voice; it does not invent the facts.
+
+## The Ship Card
+
+The Ship Card is an optional, secondary keepsake generated from a completed recap.
+
+It is intentionally **non-Web3**: no wallet, transaction, gas, token, signature, blockchain, or testnet. Users can download and share the card, and optionally keep it in a browser-local collection.
+
+## Netlify primitives
+
+### AI Gateway
+
+Shiplight uses AI Gateway to:
+
+- Discover semantic themes in significant activity
+- Interpret deterministic evidence into a card archetype
+- Generate schema-validated chapter headlines and story copy
+- Produce a grounded “year in one sentence”
+
+### Netlify Database
+
+Shiplight uses Netlify Database to:
+
+- Store normalized GitHub activity
+- Persist calculated statistics
+- Store semantic theme vectors with pgvector
+- Save generated story chapters and public recaps
+- Support stable share URLs and optional Ship Card records
+
+See [Netlify primitives](docs/netlify-primitives.md) for the product-level integration.
+
+## Architecture at a glance
+
+```text
+GitHub public activity
+        │
+        ▼
+Ingestion and normalization
+        │
+        ▼
+Netlify Database ◄──────────► AI Gateway
+        │                    semantic themes
+        ▼                    and narrative
+Deterministic analysis
+        │
+        ▼
+Persistent public recap
+        │
+        ├── Cinematic story
+        ├── Share URL
+        └── Optional Ship Card
+```
+
+See [Architecture](docs/architecture.md) for the detailed design.
+
+## Project status
+
+This repository is in active development for Netlify Unwrapped 2026. The current implementation roadmap and acceptance criteria are maintained privately during the competition. Public setup instructions will be added as the application scaffold lands.
+
+## Privacy
+
+Shiplight is designed around public GitHub data and data minimization. No account is required for the core experience.
+
+Read the [privacy overview](docs/privacy.md).
+
+## Repository layout
+
+```text
+netlify-unwrapped/
+├── docs/                 # Public technical documentation
+├── public/               # Publishable static assets
+├── src/                  # Browser application
+├── netlify/
+│   ├── functions/        # Netlify Functions
+│   └── database/         # Database migrations
+├── server/               # Server-only integrations and services
+└── tests/                # Automated tests
+```
+
+## Contributing
+
+Development setup instructions will be published alongside the application scaffold. Please do not include secrets, personal access tokens, private prompts, or production data in commits.
+
+## License
+
+A license will be selected before the initial public release.
