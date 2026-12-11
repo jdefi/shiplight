@@ -145,9 +145,10 @@ netlify-unwrapped/
 
 ## Contributing
 
-Please do not include secrets, personal access tokens, private prompts, or production data in
-commits.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues are handled privately
+— see [SECURITY.md](SECURITY.md). Please do not include secrets, personal
+access tokens, private prompts, or production data in commits.
 
 ## License
 
-A license will be selected before the initial public release.
+Released under the [MIT License](LICENSE).
