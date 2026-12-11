@@ -8,6 +8,8 @@ dist/
 build/
 .vite/
 .netlify/
+.next/
+*.tsbuildinfo
 
 # Environment files
 .env

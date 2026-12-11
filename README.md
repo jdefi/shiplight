@@ -2,11 +2,15 @@
 
 > **The light you left behind.**
 
-Shiplight turns a builder's year of shipping into a cinematic, personalized story—and an optional digital keepsake.
+Shiplight turns a builder's year of shipping into a cinematic, personalized story—and an optional
+digital keepsake.
 
-Shiplight is a 2026 Netlify Unwrapped Week 2 entry. It uses **Netlify AI Gateway** to interpret real GitHub activity and **Netlify Database** to persist the activity, semantic themes, and shareable recap.
+Shiplight is a 2026 Netlify Unwrapped Week 2 entry. It uses **Netlify AI Gateway** to interpret real
+GitHub activity and **Netlify Database** to persist the activity, semantic themes, and shareable
+recap.
 
-[Competition details](https://www.netlify.com/unwrapped/) · [Architecture](docs/architecture.md) · [Privacy](docs/privacy.md) · [Netlify primitives](docs/netlify-primitives.md)
+[Competition details](https://www.netlify.com/unwrapped/) · [Architecture](docs/architecture.md) ·
+[Privacy](docs/privacy.md) · [Netlify primitives](docs/netlify-primitives.md)
 
 ## What it does
 
@@ -20,13 +24,16 @@ Enter a public GitHub username to create a personalized **Shiplight 2026** recap
 - Share a persistent recap URL
 - Optionally create a downloadable **Ship Card**
 
-Every displayed statistic is calculated from normalized activity. AI adds interpretation and voice; it does not invent the facts.
+Every displayed statistic is calculated from normalized activity. AI adds interpretation and voice;
+it does not invent the facts.
 
 ## The Ship Card
 
 The Ship Card is an optional, secondary keepsake generated from a completed recap.
 
-It is intentionally **non-Web3**: no wallet, transaction, gas, token, signature, blockchain, or testnet. Users can download and share the card, and optionally keep it in a browser-local collection.
+It is intentionally **non-Web3**: no wallet, transaction, gas, token, signature, blockchain, or
+testnet. Users can download and share the card, and optionally keep it in a browser-local
+collection.
 
 ## Netlify primitives
 
@@ -37,7 +44,7 @@ Shiplight uses AI Gateway to:
 - Discover semantic themes in significant activity
 - Interpret deterministic evidence into a card archetype
 - Generate schema-validated chapter headlines and story copy
-- Produce a grounded “year in one sentence”
+- Produce a grounded "year in one sentence"
 
 ### Netlify Database
 
@@ -77,7 +84,7 @@ See [Architecture](docs/architecture.md) for the detailed design.
 
 ## Local development
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 24 (current stable LTS) and npm.
 
 ```bash
 npm install
@@ -86,7 +93,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The readiness endpoint is available at
-[http://localhost:3000/api/health](http://localhost:3000/api/health) when running through Netlify Dev.
+[http://localhost:3000/api/health](http://localhost:3000/api/health) when running through Netlify Dev
+(`netlify dev`).
 
 ## Quality checks
 
@@ -101,18 +109,21 @@ test suite. Individual commands are also available as `npm run lint`, `npm run f
 
 ## Netlify configuration
 
-`netlify.toml` configures the Next.js adapter, the build and local-development commands, and the
-Netlify Functions directory. Runtime configuration is documented in `.env.example`; no credentials
-are stored in the repository.
+`netlify.toml` configures the Next.js adapter, the Node.js version (`NODE_VERSION = "24"`), the
+build and local-development commands, and the Netlify Functions directory. The health function
+mounts itself at `/api/health` through its own function config. Runtime configuration is documented
+in `.env.example`; no credentials are stored in the repository.
 
 ## Project status
 
-This repository is in active development for Netlify Unwrapped 2026. The current implementation
-roadmap and acceptance criteria are maintained privately during the competition.
+This repository is in active development for Netlify Unwrapped 2026. The application scaffold,
+health endpoint, shared API contract, and quality tooling are in place. GitHub ingestion begins in
+the next phase.
 
 ## Privacy
 
-Shiplight is designed around public GitHub data and data minimization. No account is required for the core experience.
+Shiplight is designed around public GitHub data and data minimization. No account is required for
+the core experience.
 
 Read the [privacy overview](docs/privacy.md).
 
@@ -123,16 +134,19 @@ netlify-unwrapped/
 ├── docs/                 # Public technical documentation
 ├── public/               # Publishable static assets
 ├── src/                  # Browser application
+
+├── shared/               # Shared API contract and types
 ├── netlify/
 │   ├── functions/        # Netlify Functions
-│   └── database/         # Database migrations
-├── server/               # Server-only integrations and services
+│   └── database/         # Database migrations (planned)
+├── server/               # Server-only integrations and services (planned)
 └── tests/                # Automated tests
 ```
 
 ## Contributing
 
-Development setup instructions will be published alongside the application scaffold. Please do not include secrets, personal access tokens, private prompts, or production data in commits.
+Please do not include secrets, personal access tokens, private prompts, or production data in
+commits.
 
 ## License
 
