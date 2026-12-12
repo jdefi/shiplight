@@ -277,5 +277,5 @@ export class PostgresRecapRepository implements RecapRepository {
 }
 
 export function getRecapRepository(): RecapRepository {
-  return new InMemoryRecapRepository();
+  return new PostgresRecapRepository();
 }
