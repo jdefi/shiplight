@@ -20,9 +20,20 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <span className="wordmark-mark" aria-hidden="true" />
             Shiplight
           </Link>
+          <nav className="main-nav" aria-label="Primary">
+            <Link href="/">Home</Link>
+            <Link href="/how-it-works">How it works</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/credits">Credits</Link>
+          </nav>
           <span className="edition">Unwrapped 2026</span>
         </header>
-        {children}
+        <div className="page-frame">{children}</div>
+        <footer className="site-footer">
+          <Link href="/how-it-works">How it works</Link>
+          <span>© 2026 Shiplight</span>
+          <Link href="/credits">Credits</Link>
+        </footer>
       </body>
     </html>
   );
