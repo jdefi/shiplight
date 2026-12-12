@@ -20,8 +20,7 @@ export default function CreditsPage() {
         <li>Shiplight — deterministic analysis and personal storytelling</li>
       </ul>
       <p className="form-note">
-        The Ship Card is an optional non-Web3 keepsake — no wallet, token, transaction, gas, or
-        chain.
+        The Ship Card is an optional keepsake — no account or payment required.
       </p>
     </main>
   );
