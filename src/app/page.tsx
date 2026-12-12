@@ -25,7 +25,7 @@ export default function HomePage() {
             <button type="submit">Create my recap</button>
           </div>
           <p className="form-note">
-            Public activity only. No account, wallet, or transaction is involved.
+            Public activity only. No account or payment required.
           </p>
         </form>
       </div>
