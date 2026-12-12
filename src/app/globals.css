@@ -447,6 +447,20 @@ h1 {
   color: var(--muted);
 }
 
+.card-page h1 {
+  max-width: 820px;
+}
+
+.card-display {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  height: auto;
+  margin: 2rem 0 1rem;
+  border-radius: 28px;
+  box-shadow: 0 2rem 5rem rgba(21, 26, 45, 0.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbit,
   .progress-beam {

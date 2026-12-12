@@ -48,7 +48,7 @@ export default async function RecapPage({ params }: { params: Promise<{ slug: st
         <Chapter key={beat.chapter} beat={beat} />
       ))}
       <div className="share-row">
-        <Link className="button" href={`/api/recaps/${recap.shareSlug}/card`}>
+        <Link className="button" href={`/r/${recap.shareSlug}/card`}>
           View Ship Card
         </Link>
       </div>
