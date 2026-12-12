@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCreateRecapRequest, isRecapStatus } from "@shared/recap";
+import { ACTIVITY_EVENT_TYPES, isCreateRecapRequest, isRecapStatus } from "@shared/recap";
 
 describe("recap contract", () => {
   it("accepts a valid GitHub login and year", () => {
@@ -18,5 +18,11 @@ describe("recap contract", () => {
     expect(isRecapStatus("ready")).toBe(true);
     expect(isRecapStatus("failed")).toBe(true);
     expect(isRecapStatus("unknown")).toBe(false);
+  });
+
+  it("exposes the activity event vocabulary", () => {
+    expect(ACTIVITY_EVENT_TYPES).toContain("commit_push");
+    expect(ACTIVITY_EVENT_TYPES).toContain("pull_request_merged");
+    expect(ACTIVITY_EVENT_TYPES).toHaveLength(14);
   });
 });

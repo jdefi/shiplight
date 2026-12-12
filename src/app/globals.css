@@ -158,8 +158,11 @@ h1 {
   color: white;
   font: inherit;
   font-weight: 700;
-  cursor: not-allowed;
-  opacity: 0.55;
+  cursor: pointer;
+}
+
+.input-row button:hover {
+  background: #232838;
 }
 
 .form-note {
@@ -269,8 +272,91 @@ h1 {
   }
 }
 
+/* Generation and recap styles */
+.generate {
+  width: min(820px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: 5rem 0;
+}
+
+.progress-track {
+  position: relative;
+  height: 4px;
+  margin-top: 3rem;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.progress-beam {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--glow), transparent);
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.recap {
+  width: min(820px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: 4rem 0 6rem;
+}
+
+.chapter {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.chapter h2 {
+  margin: 0.4rem 0 0.6rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.chapter p {
+  margin: 0;
+  color: #454b58;
+  line-height: 1.65;
+}
+
+.share-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.button {
+  display: inline-block;
+  border: 0;
+  border-radius: 0.35rem;
+  padding: 0.9rem 1.2rem;
+  background: var(--ink);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quiet-link {
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .orbit {
+  .orbit,
+  .progress-beam {
     animation: none;
   }
 }

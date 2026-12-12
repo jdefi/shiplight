@@ -1,4 +1,5 @@
 export default function HomePage() {
+  const year = new Date().getUTCFullYear();
   return (
     <main id="main-content" className="hero">
       <div className="hero-copy">
@@ -8,23 +9,24 @@ export default function HomePage() {
           Shiplight turns a year of public GitHub activity into a grounded, personal story of what
           you built and kept moving.
         </p>
-        <form className="recap-form" action="/api/recaps" method="post">
+        <form className="recap-form" action="/generate" method="get">
           <label htmlFor="githubLogin">GitHub username</label>
           <div className="input-row">
             <input
               id="githubLogin"
-              name="githubLogin"
+              name="login"
               type="text"
               placeholder="octocat"
               autoComplete="username"
               pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?"
               required
             />
-            <button type="submit" disabled title="Generation arrives in the next phase">
-              Create my recap
-            </button>
+            <input type="hidden" name="year" value={year} />
+            <button type="submit">Create my recap</button>
           </div>
-          <p className="form-note">Recap generation is being connected in the next build phase.</p>
+          <p className="form-note">
+            Public activity only. No account, wallet, or transaction is involved.
+          </p>
         </form>
       </div>
       <div className="hero-visual" aria-hidden="true">
@@ -33,7 +35,7 @@ export default function HomePage() {
         <div className="beacon">
           <span />
         </div>
-        <div className="visual-caption">2026 / your signal</div>
+        <div className="visual-caption">{year} / your signal</div>
       </div>
     </main>
   );

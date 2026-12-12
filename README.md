@@ -116,9 +116,11 @@ in `.env.example`; no credentials are stored in the repository.
 
 ## Project status
 
-This repository is in active development for Netlify Unwrapped 2026. The application scaffold,
-health endpoint, shared API contract, and quality tooling are in place. GitHub ingestion begins in
-the next phase.
+This repository includes the Netlify Unwrapped 2026 foundation, GitHub ingestion, deterministic
+analysis, AI Gateway-backed story generation with deterministic fallback, recap APIs, recap/generation
+pages, and an optional non-Web3 SVG Ship Card. Database persistence uses Netlify Database when
+connected and a clearly separated in-memory fallback otherwise. pgvector semantic themes and live
+production verification remain deployment-dependent follow-ups.
 
 ## Privacy
 
@@ -131,16 +133,18 @@ Read the [privacy overview](docs/privacy.md).
 
 ```text
 netlify-unwrapped/
-├── docs/                 # Public technical documentation
-├── public/               # Publishable static assets
-├── src/                  # Browser application
-
-├── shared/               # Shared API contract and types
+├── docs/                          # Public technical documentation
+├── public/                        # Publishable static assets
+├── shared/                        # Shared API contract and types
+├── src/
+│   ├── app/                       # Browser application
+│   └── server/
+│       ├── github/                # GitHub client, parsing, normalization
+│       └── ingest/                # Idempotent, resumable ingestion service
 ├── netlify/
-│   ├── functions/        # Netlify Functions
-│   └── database/         # Database migrations (planned)
-├── server/               # Server-only integrations and services (planned)
-└── tests/                # Automated tests
+│   ├── functions/                 # Netlify Functions
+│   └── database/migrations/       # Netlify Database migrations
+└── tests/                         # Automated tests with fixtures
 ```
 
 ## Contributing
