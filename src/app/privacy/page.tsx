@@ -11,8 +11,8 @@ export default function PrivacyPage() {
       <p className="eyebrow">Privacy</p>
       <h1>Public data, minimal retention</h1>
       <p className="lede">
-        Shiplight uses public GitHub activity. It does not request private repository access and its
-        core experience does not require an account, wallet, transaction, or chain.
+        Shiplight uses public GitHub activity. It does not request private repository access and its core experience does not require an account or payment.
+
       </p>
       <ul className="content-list">
         <li>Only public GitHub profile and event data is used.</li>
