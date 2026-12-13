@@ -485,6 +485,37 @@ h1 {
   font-size: 0.85rem;
 }
 
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.share-buttons-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.share-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-chip:hover {
+  border-color: var(--glow);
+  background: rgba(255, 207, 102, 0.25);
+}
+
 .card-page h1 {
   max-width: 820px;
 }

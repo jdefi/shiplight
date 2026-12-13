@@ -6,6 +6,7 @@ import { getRecapRepository, toRecapPayload } from "@/server/db/repository";
 import { renderShipCard } from "@/server/recap/card";
 import { AddToCardsButton } from "./AddToCardsButton";
 import { DownloadPngButton } from "./DownloadPngButton";
+import { ShareButtons } from "@/app/ShareButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,11 @@ export default async function ShipCardPage({ params }: { params: Promise<{ slug:
           Download SVG
         </Link>
       </div>
+
+      <ShareButtons
+        path={`/r/${recap.shareSlug}/card`}
+        text={`My Shiplight Ship Card — ${render.archetype} · @${recap.githubLogin} ${recap.year}:`}
+      />
 
       <div className="card-actions">
         {/* Server-rendered card image */}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RecapPayload } from "@shared/recap";
 import { getRecapRepository, toRecapPayload } from "@/server/db/repository";
+import { ShareButtons } from "@/app/ShareButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,10 @@ export default async function RecapPage({ params }: { params: Promise<{ slug: st
           View Ship Card
         </Link>
       </div>
+      <ShareButtons
+        path={`/r/${recap.shareSlug}`}
+        text={`My ${recap.year} on GitHub — ${recap.summary.activeDays} active days, ${recap.summary.longestStreak}-day streak. Made with Shiplight:`}
+      />
     </main>
   );
 }
