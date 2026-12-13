@@ -1,3 +1,5 @@
+import { YearPicker } from "./YearPicker";
+
 export default function HomePage() {
   const currentYear = new Date().getUTCFullYear();
   return (
@@ -21,16 +23,7 @@ export default function HomePage() {
               pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?"
               required
             />
-            <label htmlFor="year">Year</label>
-            <input
-              id="year"
-              name="year"
-              type="number"
-              min="2008"
-              max="2100"
-              value={currentYear}
-              required
-            />
+            <YearPicker currentYear={currentYear} />
           </div>
           <div className="input-row">
             <button type="submit">Create my recap</button>

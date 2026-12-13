@@ -131,9 +131,42 @@ h1 {
   font-weight: 700;
 }
 
+.recap-form .form-fields input,
+.recap-form .form-fields select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+.recap-form .form-fields > :not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.recap-form .year-row {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.recap-form .year-row select,
+.recap-form .year-row input {
+  min-width: 0;
+  flex: 1;
+}
+
+.recap-form .form-fields input:focus,
+.recap-form .form-fields select:focus {
+  outline: 3px solid rgba(255, 138, 61, 0.28);
+  border-color: var(--glow);
+}
+
 .input-row {
   display: flex;
   gap: 0.65rem;
+  margin-top: 1rem;
 }
 
 .input-row input {
