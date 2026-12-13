@@ -64,6 +64,49 @@ export interface RawEventPage {
   nextPage: number | null;
 }
 
+export interface RawRepo {
+  id?: number;
+  full_name?: string;
+  created_at?: string;
+  language?: string | null;
+  html_url?: string;
+}
+
+export interface RawSearchIssueItem {
+  id?: number;
+  number?: number;
+  title?: string;
+  created_at?: string;
+  closed_at?: string | null;
+  state?: string;
+  pull_request?: { merged_at?: string | null } | null;
+  repository_url?: string;
+  html_url?: string;
+  user?: { login?: string };
+}
+
+export interface RawSearchCommitItem {
+  sha?: string;
+  html_url?: string;
+  commit?: {
+    message?: string;
+    author?: { date?: string; name?: string; email?: string } | null;
+  };
+  author?: { login?: string } | null;
+  repository?: { full_name?: string } | null;
+}
+
+export interface RawRepoPage {
+  repos: RawRepo[];
+  nextPage: number | null;
+}
+
+export interface RawSearchPage<T> {
+  items: T[];
+  nextPage: number | null;
+  totalCount: number;
+}
+
 const API_VERSION = "2022-11-28";
 
 export class GitHubClient {
@@ -139,6 +182,78 @@ export class GitHubClient {
       return { events, nextPage: null };
     }
     return { events, nextPage: page + 1 };
+  }
+
+  /**
+   * Fetch one page of a user's public repositories (newest first). Historical
+   * data: repos persist with `created_at`, unlike the 90-day events window.
+   */
+  async fetchReposPage(login: string, page: number): Promise<RawRepoPage> {
+    const response = await this.request(
+      `/users/${encodeURIComponent(login)}/repos?type=owner&sort=created&direction=desc&per_page=${this.pageSize}&page=${page}`,
+    );
+    const raw = (await response.json()) as RawRepo[];
+    const repos = Array.isArray(raw) ? raw : [];
+    if (repos.length < this.pageSize || page >= 10) {
+      return { repos, nextPage: null };
+    }
+    return { repos, nextPage: page + 1 };
+  }
+
+  /**
+   * Search issues and pull requests authored by a login within a date range
+   * (`YYYY-MM-DD..YYYY-MM-DD`). Historical: survives beyond the events window.
+   */
+  async fetchIssueSearchPage(
+    login: string,
+    from: string,
+    to: string,
+    page: number,
+  ): Promise<RawSearchPage<RawSearchIssueItem>> {
+    const query = `author:${login} created:${from}..${to}`;
+    const response = await this.request(
+      `/search/issues?q=${encodeURIComponent(query)}&sort=created&order=asc&per_page=${this.pageSize}&page=${page}`,
+    );
+    const raw = (await response.json()) as {
+      total_count?: number;
+      items?: RawSearchIssueItem[];
+    };
+    const items = Array.isArray(raw.items) ? raw.items : [];
+    const totalCount = typeof raw.total_count === "number" ? raw.total_count : items.length;
+    const fetched = page * this.pageSize;
+    const nextPage =
+      items.length === this.pageSize && fetched < Math.min(totalCount, 1000) && page < 10
+        ? page + 1
+        : null;
+    return { items, nextPage, totalCount };
+  }
+
+  /**
+   * Search commits authored by a login within a date range. Historical:
+   * commits persist in repositories, unlike the 90-day events window.
+   */
+  async fetchCommitSearchPage(
+    login: string,
+    from: string,
+    to: string,
+    page: number,
+  ): Promise<RawSearchPage<RawSearchCommitItem>> {
+    const query = `author:${login} author-date:${from}..${to}`;
+    const response = await this.request(
+      `/search/commits?q=${encodeURIComponent(query)}&sort=author-date&order=asc&per_page=${this.pageSize}&page=${page}`,
+    );
+    const raw = (await response.json()) as {
+      total_count?: number;
+      items?: RawSearchCommitItem[];
+    };
+    const items = Array.isArray(raw.items) ? raw.items : [];
+    const totalCount = typeof raw.total_count === "number" ? raw.total_count : items.length;
+    const fetched = page * this.pageSize;
+    const nextPage =
+      items.length === this.pageSize && fetched < Math.min(totalCount, 1000) && page < 10
+        ? page + 1
+        : null;
+    return { items, nextPage, totalCount };
   }
 }
 

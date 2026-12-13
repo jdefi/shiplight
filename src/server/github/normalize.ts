@@ -1,5 +1,5 @@
 import type { ActivityEvent, ActivityEventType, IngestedProfile } from "@shared/recap";
-import type { RawEvent } from "./client";
+import type { RawEvent, RawRepo, RawSearchCommitItem, RawSearchIssueItem } from "./client";
 
 interface CommitPayload {
   sha?: string;
@@ -173,4 +173,149 @@ export function normalizeEventPage(events: RawEvent[], context: EventContext): A
     if (event) normalized.push(event);
   }
   return normalized;
+}
+
+function baseEvent(
+  externalId: string,
+  repoName: string | null,
+  eventType: ActivityEventType,
+  occurredAt: string,
+  title: string | null,
+  profile: IngestedProfile,
+  metadata: Record<string, string | number | boolean | null> = {},
+): ActivityEvent {
+  return {
+    source: "github",
+    externalId,
+    repoName,
+    eventType,
+    occurredAt,
+    title,
+    commitCount: null,
+    collaborators: [],
+    metadata,
+  };
+}
+
+/** Repo name from `owner/repo` html_url or `https://api.github.com/repos/owner/repo`. */
+function repoNameFromUrl(url: string | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.replace(/\/$/, "");
+  const apiIndex = trimmed.indexOf("/repos/");
+  if (apiIndex >= 0) {
+    const parts = trimmed.slice(apiIndex + 7).split("/");
+    if (parts.length >= 2 && parts[0] && parts[1]) return `${parts[0]}/${parts[1]}`;
+  }
+  const marker = "github.com/";
+  const markerIndex = trimmed.indexOf(marker);
+  if (markerIndex >= 0) {
+    const parts = trimmed.slice(markerIndex + marker.length).split("/");
+    if (parts.length >= 2 && parts[0] && parts[1]) return `${parts[0]}/${parts[1]}`;
+  }
+  return null;
+}
+
+/**
+ * Convert one historical search issue/PR item into activity events.
+ * Emits `issue_opened`/`pull_request_opened` at `created_at` and, when merged,
+ * an additional `pull_request_merged` at `merged_at`.
+ */
+export function normalizeHistoricalIssue(
+  item: RawSearchIssueItem,
+  context: EventContext,
+): ActivityEvent[] {
+  const createdAt = asString(item.created_at);
+  const id = typeof item.id === "number" ? String(item.id) : asString(String(item.id ?? ""));
+  if (!createdAt || !id || !isWithinYear(createdAt, context.year)) return [];
+
+  const isPullRequest = item.pull_request != null;
+  const repoName = repoNameFromUrl(item.html_url) ?? repoNameFromUrl(item.repository_url);
+  const title = asString(item.title);
+  const events: ActivityEvent[] = [];
+
+  events.push(
+    baseEvent(
+      `${isPullRequest ? "pr" : "issue"}:${id}`,
+      repoName,
+      isPullRequest ? "pull_request_opened" : "issue_opened",
+      createdAt,
+      title,
+      context.profile,
+      { number: item.number ?? null },
+    ),
+  );
+
+  const mergedAt = asString(item.pull_request?.merged_at);
+  if (isPullRequest && mergedAt && isWithinYear(mergedAt, context.year)) {
+    events.push(
+      baseEvent(
+        `pr-merged:${id}`,
+        repoName,
+        "pull_request_merged",
+        mergedAt,
+        title,
+        context.profile,
+        { number: item.number ?? null },
+      ),
+    );
+  }
+
+  return events;
+}
+
+/** Convert one historical search commit into a `commit_push` event. */
+export function normalizeHistoricalCommit(
+  item: RawSearchCommitItem,
+  context: EventContext,
+): ActivityEvent | null {
+  const sha = asString(item.sha);
+  const occurredAt = asString(item.commit?.author?.date);
+  if (!sha || !occurredAt || !isWithinYear(occurredAt, context.year)) return null;
+
+  const repoName = asString(item.repository?.full_name);
+  const message = firstLine(asString(item.commit?.message));
+  const event = baseEvent(
+    `commit:${sha}`,
+    repoName,
+    "commit_push",
+    occurredAt,
+    message,
+    context.profile,
+  );
+  event.commitCount = 1;
+
+  const authorName = asString(item.commit?.author?.name);
+  const authorLogin = asString(item.author?.login);
+  const collaborators = new Set<string>();
+  if (authorName) collaborators.add(authorName);
+  if (authorLogin) collaborators.add(authorLogin);
+  collaborators.delete(context.profile.login);
+  if (context.profile.displayName) collaborators.delete(context.profile.displayName);
+  event.collaborators = [...collaborators].sort();
+  return event;
+}
+
+/**
+ * Convert one repository record into a `repository_created` event when it was
+ * created inside the target year. Carries the primary language in metadata.
+ */
+export function normalizeHistoricalRepo(
+  repo: RawRepo,
+  context: EventContext,
+): ActivityEvent | null {
+  const createdAt = asString(repo.created_at);
+  const id = typeof repo.id === "number" ? String(repo.id) : null;
+  const repoName = asString(repo.full_name);
+  if (!createdAt || !id || !repoName || !isWithinYear(createdAt, context.year)) return null;
+
+  const language = asString(repo.language);
+  return baseEvent(
+    `repo:${id}`,
+    repoName,
+    "repository_created",
+    createdAt,
+    "Created repository",
+    context.profile,
+    language ? { language } : {},
+  );
 }

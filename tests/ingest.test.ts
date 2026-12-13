@@ -188,3 +188,177 @@ describe("ingestProfileYear", () => {
     expect(headers["X-GitHub-Api-Version"]).toBe("2022-11-28");
   });
 });
+
+import {
+  normalizeHistoricalCommit,
+  normalizeHistoricalIssue,
+  normalizeHistoricalRepo,
+} from "@/server/github/normalize";
+import type { IngestedProfile } from "@shared/recap";
+
+const historicalProfile: IngestedProfile = {
+  login: "veteran",
+  githubId: 1000,
+  avatarUrl: null,
+  displayName: "Veteran Dev",
+};
+
+function makeHistoricalFetch() {
+  return vi.fn(async (rawUrl: string) => {
+    const url = decodeURIComponent(rawUrl);
+    if (url.endsWith("/users/veteran")) {
+      return new Response(JSON.stringify({ id: 1000, login: "veteran", name: "Veteran Dev" }), {
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (url.includes("/search/issues")) {
+      return new Response(
+        JSON.stringify({
+          total_count: 2,
+          items: [
+            {
+              id: 501,
+              number: 12,
+              title: "Improve onboarding docs",
+              created_at: "2024-03-02T10:00:00Z",
+              html_url: "https://github.com/veteran/website/issues/12",
+              pull_request: null,
+            },
+            {
+              id: 502,
+              number: 34,
+              title: "Ship new homepage",
+              created_at: "2024-05-01T09:00:00Z",
+              html_url: "https://github.com/veteran/website/pull/34",
+              pull_request: { merged_at: "2024-05-03T14:00:00Z" },
+            },
+          ],
+        }),
+        { headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/search/commits")) {
+      return new Response(
+        JSON.stringify({
+          total_count: 1,
+          items: [
+            {
+              sha: "abc123def456",
+              commit: {
+                message: "Fix header layout\n\nDetails",
+                author: { date: "2024-04-10T08:30:00Z", name: "Veteran Dev" },
+              },
+              author: { login: "veteran" },
+              repository: { full_name: "veteran/website" },
+            },
+          ],
+        }),
+        { headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/repos")) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: 9001,
+            full_name: "veteran/website",
+            created_at: "2024-01-15T12:00:00Z",
+            language: "TypeScript",
+          },
+        ]),
+        { headers: { "content-type": "application/json" } },
+      );
+    }
+    throw new Error(`unexpected fetch: ${rawUrl}`);
+  });
+}
+
+describe("historical ingestion (previous years)", () => {
+  it("ingests a previous year via search + repos instead of the 90-day events feed", async () => {
+    const fetchImpl = makeHistoricalFetch();
+    const result = await ingestProfileYear(
+      {
+        client: makeClient(fetchImpl, 100),
+        repository,
+        now: () => new Date("2026-12-13T00:00:00Z"),
+      },
+      { input: "veteran", year: 2024 },
+    );
+
+    expect(result.state.status).toBe("complete");
+    expect(result.state.eventsIngested).toBe(5);
+    expect(await repository.countEvents("veteran", 2024)).toBe(5);
+    expect(fetchImpl.mock.calls.some(([u]) => String(u).includes("/events/public"))).toBe(false);
+  });
+
+  it("normalizes historical issues, PR merges, commits, and repos with year filtering", () => {
+    const context = { profile: historicalProfile, year: 2024 };
+
+    const issue = normalizeHistoricalIssue(
+      {
+        id: 501,
+        number: 12,
+        title: "Improve onboarding docs",
+        created_at: "2024-03-02T10:00:00Z",
+        html_url: "https://github.com/veteran/website/issues/12",
+        pull_request: null,
+      },
+      context,
+    );
+    expect(issue).toHaveLength(1);
+    expect(issue[0]?.eventType).toBe("issue_opened");
+    expect(issue[0]?.repoName).toBe("veteran/website");
+
+    const pr = normalizeHistoricalIssue(
+      {
+        id: 502,
+        number: 34,
+        title: "Ship new homepage",
+        created_at: "2024-05-01T09:00:00Z",
+        html_url: "https://github.com/veteran/website/pull/34",
+        pull_request: { merged_at: "2024-05-03T14:00:00Z" },
+      },
+      context,
+    );
+    expect(pr.map((e) => e.eventType)).toEqual(["pull_request_opened", "pull_request_merged"]);
+
+    const outOfYear = normalizeHistoricalIssue(
+      {
+        id: 999,
+        title: "Old issue",
+        created_at: "2023-01-01T00:00:00Z",
+        html_url: "https://github.com/veteran/website/issues/1",
+      },
+      context,
+    );
+    expect(outOfYear).toEqual([]);
+
+    const commit = normalizeHistoricalCommit(
+      {
+        sha: "abc123def456",
+        commit: {
+          message: "Fix header layout\n\nDetails",
+          author: { date: "2024-04-10T08:30:00Z", name: "Veteran Dev" },
+        },
+        author: { login: "veteran" },
+        repository: { full_name: "veteran/website" },
+      },
+      context,
+    );
+    expect(commit?.eventType).toBe("commit_push");
+    expect(commit?.commitCount).toBe(1);
+    expect(commit?.title).toBe("Fix header layout");
+
+    const repo = normalizeHistoricalRepo(
+      {
+        id: 9001,
+        full_name: "veteran/website",
+        created_at: "2024-01-15T12:00:00Z",
+        language: "TypeScript",
+      },
+      context,
+    );
+    expect(repo?.eventType).toBe("repository_created");
+    expect(repo?.metadata.language).toBe("TypeScript");
+  });
+});

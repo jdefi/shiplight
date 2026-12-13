@@ -10,7 +10,12 @@ import {
   GitHubRateLimitError,
   type RawEvent,
 } from "../github/client";
-import { normalizeEventPage } from "../github/normalize";
+import {
+  normalizeEventPage,
+  normalizeHistoricalCommit,
+  normalizeHistoricalIssue,
+  normalizeHistoricalRepo,
+} from "../github/normalize";
 import { parseGithubLogin } from "../github/parse";
 import type { IngestionRepository } from "./repository";
 
@@ -105,6 +110,21 @@ export async function ingestProfileYear(
 
   await repository.upsertProfile(profile);
 
+  const year = options.year;
+  const currentYear = now().getUTCFullYear();
+  if (year < currentYear) {
+    return ingestHistoricalYear({ client, repository, profile, year, now });
+  }
+  if (year > currentYear) {
+    const empty: IngestionState = {
+      ...freshState(login, year, now()),
+      status: "complete",
+      nextPage: null,
+    };
+    await savedState(repository, empty, now());
+    return { state: empty, profile };
+  }
+
   const existing = options.resume ? await repository.getState(login, options.year) : null;
   const complete = existing?.status === "complete";
   state = existing ?? freshState(login, options.year, now());
@@ -167,4 +187,85 @@ export class InvalidLoginError extends Error {
     super(`Invalid GitHub login: ${input}`);
     this.name = "InvalidLoginError";
   }
+}
+
+interface HistoricalDeps {
+  client: GitHubClient;
+  repository: IngestionRepository;
+  profile: IngestedProfile;
+  year: number;
+  now: () => Date;
+}
+
+/**
+ * Ingest a profile for a previous year. GitHub's public events feed only
+ * retains ~90 days, so historical recaps are built from the Search API
+ * (commits, issues, pull requests) plus the repositories list — all of which
+ * persist with their original dates.
+ */
+async function ingestHistoricalYear({
+  client,
+  repository,
+  profile,
+  year,
+  now,
+}: HistoricalDeps): Promise<IngestionResult> {
+  const login = profile.login;
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const context = { profile, year };
+
+  const completeState = (): IngestionState => ({
+    ...freshState(login, year, now()),
+    status: "complete",
+    nextPage: null,
+  });
+
+  try {
+    let page = 1;
+    for (;;) {
+      const result = await client.fetchIssueSearchPage(login, from, to, page);
+      const events = result.items.flatMap((item) => normalizeHistoricalIssue(item, context));
+      if (events.length > 0) await repository.upsertEvents(login, events);
+      if (result.nextPage === null) break;
+      page = result.nextPage;
+    }
+
+    page = 1;
+    for (;;) {
+      const result = await client.fetchCommitSearchPage(login, from, to, page);
+      const events = result.items
+        .map((item) => normalizeHistoricalCommit(item, context))
+        .filter((event): event is ActivityEvent => event !== null);
+      if (events.length > 0) await repository.upsertEvents(login, events);
+      if (result.nextPage === null) break;
+      page = result.nextPage;
+    }
+
+    page = 1;
+    for (;;) {
+      const result = await client.fetchReposPage(login, page);
+      const events = result.repos
+        .map((repo) => normalizeHistoricalRepo(repo, context))
+        .filter((event): event is ActivityEvent => event !== null);
+      if (events.length > 0) await repository.upsertEvents(login, events);
+      if (result.nextPage === null) break;
+      page = result.nextPage;
+    }
+  } catch (error) {
+    const fallback = freshState(login, year, now());
+    const state =
+      error instanceof GitHubRateLimitError
+        ? errorState(fallback, "rate_limited", error.message, true, error.resumeAt, now())
+        : error instanceof GitHubNotFoundError
+          ? errorState(fallback, "github_not_found", error.message, false, null, now())
+          : errorState(fallback, "github_unavailable", String(error), true, null, now());
+    await savedState(repository, state, now());
+    throw error;
+  }
+
+  const state = completeState();
+  state.eventsIngested = await repository.countEvents(login, year);
+  await savedState(repository, state, now());
+  return { state, profile };
 }
