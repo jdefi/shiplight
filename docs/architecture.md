@@ -81,3 +81,58 @@ Netlify Database
 - Generation and card endpoints require abuse controls.
 - User-provided text is escaped when rendered.
 - Client-supplied facts are never accepted as authoritative card data.
+
+## Deployments
+
+Each entry below is one pushed commit on `main` that Netlify builds and serves
+from the same source tree. `npm run check` (lint, format check, typecheck, and
+the Vitest suite) must pass before a change is pushed; `npm run build` is run
+locally as a pre-push smoke test.
+
+### 2026-12-13 — `31d2055` Social share buttons
+
+- Added a reusable `ShareButtons` component (X, Facebook, Telegram, WhatsApp,
+  LinkedIn, Email, copy-link, and the native Web Share API where available),
+  mounted on the recap page (`/r/[slug]`) and the Ship Card page
+  (`/r/[slug]/card`) with personalized pre-filled text.
+- Share URLs are built from each viewer's own `window.location.origin`, so
+  they work on any domain; no third-party SDKs, widgets, or tracking pixels.
+
+### 2026-12-13 — `465a03a` Real PNG download for the Ship Card
+
+- The card page's "Download PNG" now rasterizes the SVG client-side
+  (Image + canvas → PNG blob), so it works regardless of serverless
+  native-binary bundling.
+- The server `?format=png` route no longer masks a failed conversion as SVG:
+  it returns a JSON error, and both PNG and SVG responses now use
+  `Content-Disposition: attachment`.
+- Card-page copy changed to "No account or payment required."
+
+### 2026-12-13 — `720e047` Previous-year recaps actually work
+
+- GitHub's public events feed only retains ~90 days, so past years previously
+  produced empty recaps. For `year < currentYear`, ingestion now uses
+  date-persistent sources: the Search API for commits and issues/PRs
+  (including merges) and the repos list for created repositories and
+  languages. The current year keeps the richer events feed; future years
+  return a complete, honest zero-event recap.
+
+### 2026-12-13 — `2267f71` Editable year selector
+
+- The home-page year control (server-rendered input without `onChange`) was
+  read-only; it is now a client component with a synced dropdown
+  (2100 → 2008) plus a manual number input.
+- Only the number input submits `name="year"`, preserving the existing
+  `/generate?login=…&year=…` flow and the 2008–2100 validation.
+
+### 2026-12-13 — `a5388db` P1 enhancements
+
+- Visible year input on the home form (2008–2100).
+- Extended Ship Card archetypes (Pathfinder, Finisher, Night Shift, Steward)
+  with per-archetype SVG styling, chosen by deterministic rules.
+- Browser-local Ship Card collection backed by `localStorage`
+  (add from the card page, manage at `/cards`); storage is best-effort and
+  never blocks a recap.
+- Server-side SVG → PNG conversion with `sharp` at
+  `/api/recaps/[slug]/card?format=png` (see `465a03a` for the client-side
+  follow-up).
