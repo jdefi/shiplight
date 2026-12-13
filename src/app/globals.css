@@ -480,6 +480,11 @@ h1 {
   color: var(--muted);
 }
 
+.inline-error {
+  color: #b3261e;
+  font-size: 0.85rem;
+}
+
 .card-page h1 {
   max-width: 820px;
 }

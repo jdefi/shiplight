@@ -5,6 +5,7 @@ import type { RecapPayload } from "@shared/recap";
 import { getRecapRepository, toRecapPayload } from "@/server/db/repository";
 import { renderShipCard } from "@/server/recap/card";
 import { AddToCardsButton } from "./AddToCardsButton";
+import { DownloadPngButton } from "./DownloadPngButton";
 
 export const dynamic = "force-dynamic";
 
@@ -43,21 +44,18 @@ export default async function ShipCardPage({ params }: { params: Promise<{ slug:
       <p className="eyebrow">Your Ship Card · {recap.year}</p>
       <h1>The light you left behind</h1>
       <p className="lede">
-        A small keepsake from {recap.githubLogin}&apos;s year of building. No account, wallet,
-        transaction, gas, or chain.
+        A small keepsake from {recap.githubLogin}&apos;s year of building. No account or payment
+        required.
       </p>
 
       <div className="share-row">
         <Link className="quiet-link" href={"/r/" + recap.shareSlug}>
           ← Back to recap
         </Link>
-        <Link
-          className="button"
-          href={"/api/recaps/" + recap.shareSlug + "/card?format=png"}
-          download
-        >
-          Download PNG
-        </Link>
+        <DownloadPngButton
+          svgUrl={"/api/recaps/" + recap.shareSlug + "/card"}
+          fileName={render.cardCode}
+        />
         <Link className="button" href={"/api/recaps/" + recap.shareSlug + "/card"} download>
           Download SVG
         </Link>

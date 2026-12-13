@@ -24,23 +24,37 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       try {
         // Use sharp to convert SVG → PNG
         const { default: sharp } = await import("sharp");
-        const pngBuffer = await sharp(Buffer.from(render.svg)).png({ quality: 90 }).toBuffer();
-        return new Response(pngBuffer, {
+        const pngBuffer = await sharp(Buffer.from(render.svg))
+          .resize(2000, 1240)
+          .png({ quality: 90 })
+          .toBuffer();
+        return new Response(new Uint8Array(pngBuffer), {
           headers: {
             "content-type": "image/png",
-            "content-disposition": `inline; filename="${render.cardCode}.png"`,
+            "content-disposition": `attachment; filename="${render.cardCode}.png"`,
             "cache-control": "public, max-age=300",
           },
         });
-      } catch {
-        // Fall back to SVG if sharp not available
+      } catch (error) {
+        // Never mask a failed PNG conversion as SVG; report it honestly.
+        console.error("PNG conversion failed:", error);
+        return Response.json(
+          {
+            error: {
+              code: "generation_failed",
+              message: "PNG conversion failed. Try downloading the SVG instead.",
+              retryable: true,
+            },
+          },
+          { status: 500 },
+        );
       }
     }
 
     return new Response(render.svg, {
       headers: {
         "content-type": "image/svg+xml; charset=utf-8",
-        "content-disposition": `inline; filename="${render.cardCode}.svg"`,
+        "content-disposition": `attachment; filename="${render.cardCode}.svg"`,
         "cache-control": "public, max-age=300",
       },
     });
