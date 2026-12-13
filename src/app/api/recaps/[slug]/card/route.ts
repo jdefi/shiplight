@@ -15,6 +15,28 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       );
     }
     const render = renderShipCard(toRecapPayload(record));
+
+    // Check if the client requests PNG format
+    const url = new URL(_request.url);
+    const format = url.searchParams.get("format");
+
+    if (format === "png") {
+      try {
+        // Use sharp to convert SVG → PNG
+        const { default: sharp } = await import("sharp");
+        const pngBuffer = await sharp(Buffer.from(render.svg)).png({ quality: 90 }).toBuffer();
+        return new Response(pngBuffer, {
+          headers: {
+            "content-type": "image/png",
+            "content-disposition": `inline; filename="${render.cardCode}.png"`,
+            "cache-control": "public, max-age=300",
+          },
+        });
+      } catch {
+        // Fall back to SVG if sharp not available
+      }
+    }
+
     return new Response(render.svg, {
       headers: {
         "content-type": "image/svg+xml; charset=utf-8",

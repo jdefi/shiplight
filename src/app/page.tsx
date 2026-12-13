@@ -1,5 +1,5 @@
 export default function HomePage() {
-  const year = new Date().getUTCFullYear();
+  const currentYear = new Date().getUTCFullYear();
   return (
     <main id="main-content" className="hero">
       <div className="hero-copy">
@@ -10,8 +10,8 @@ export default function HomePage() {
           you built and kept moving.
         </p>
         <form className="recap-form" action="/generate" method="get">
-          <label htmlFor="githubLogin">GitHub username</label>
-          <div className="input-row">
+          <div className="form-fields">
+            <label htmlFor="githubLogin">GitHub username</label>
             <input
               id="githubLogin"
               name="login"
@@ -21,12 +21,21 @@ export default function HomePage() {
               pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?"
               required
             />
-            <input type="hidden" name="year" value={year} />
+            <label htmlFor="year">Year</label>
+            <input
+              id="year"
+              name="year"
+              type="number"
+              min="2008"
+              max="2100"
+              value={currentYear}
+              required
+            />
+          </div>
+          <div className="input-row">
             <button type="submit">Create my recap</button>
           </div>
-          <p className="form-note">
-            Public activity only. No account or payment required.
-          </p>
+          <p className="form-note">Public activity only. No account or payment required.</p>
         </form>
       </div>
       <div className="hero-visual" aria-hidden="true">
@@ -35,7 +44,7 @@ export default function HomePage() {
         <div className="beacon">
           <span />
         </div>
-        <div className="visual-caption">{year} / your signal</div>
+        <div className="visual-caption">{currentYear} / your signal</div>
       </div>
     </main>
   );
